@@ -86,6 +86,40 @@
   --banner-height: 64px;
 }
 
+[data-theme="dark"] {
+  --color-bg: #0b0f19;
+  --color-surface: #111827;
+  --color-surface-subtle: #1e1b4b;
+  --color-surface-raised: #1f2937;
+  --color-ink: #f8fafc;
+  --color-ink-secondary: #cbd5e1;
+  --color-ink-muted: #94a3b8;
+  --color-border: rgba(148, 163, 184, 0.16);
+  --color-border-strong: #475569;
+  --color-accent: #6366f1;
+  --color-accent-hover: #818cf8;
+  --color-accent-ink: #ffffff;
+  --color-highlight: #818cf8;
+  --color-backdrop: rgba(2, 6, 23, 0.72);
+  --color-glass-surface: rgba(17, 24, 39, 0.88);
+  --color-minimap-mask: rgba(15, 23, 42, 0.65);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --color-confirmed-bg: rgba(16, 185, 129, 0.14);
+  --color-confirmed-ink: #6ee7b7;
+  --color-confirmed-border: rgba(16, 185, 129, 0.35);
+  --color-unclear-bg: rgba(245, 158, 11, 0.14);
+  --color-unclear-ink: #fcd34d;
+  --color-unclear-border: rgba(245, 158, 11, 0.35);
+  --color-missing-bg: rgba(239, 68, 68, 0.14);
+  --color-missing-ink: #fca5a5;
+  --color-missing-border: rgba(239, 68, 68, 0.35);
+  --color-pending-bg: rgba(99, 102, 241, 0.16);
+  --color-pending-ink: #c7d2fe;
+  --color-pending-border: rgba(99, 102, 241, 0.4);
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     overflow-x: clip;

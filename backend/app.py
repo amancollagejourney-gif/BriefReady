@@ -12,8 +12,11 @@ from flask_cors import CORS
 from pydantic import ValidationError
 
 from backend.config import MAX_REQUEST_CHARS, MIN_REQUEST_CHARS, AppConfig, load_config
+from backend import db
+from backend.auth_routes import auth_bp
 from backend.fallback_engine import run_fallback_analysis, run_fallback_reply_evaluation
 from backend.gemini_service import GeminiAnalyzerService, GeminiServiceError
+from backend.projects_routes import projects_bp
 from backend.schemas import (
     BRIEF_SECTION_KEYS,
     AnalyzeRequest,
@@ -86,6 +89,10 @@ def create_app(
     if not cfg.is_production:
         CORS(app, resources={r"/api/*": {"origins": "*"}})
 
+    db.init_db()
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(projects_bp)
+
     service = analyzer_service or GeminiAnalyzerService(cfg)
 
     @app.get("/api/health")
@@ -100,7 +107,7 @@ def create_app(
                     "thinking_level": cfg.thinking_level,
                     "web_research_available": cfg.enable_web_research and cfg.ai_configured,
                     "environment": cfg.flask_env,
-                    "storage_mode": "stateless_in_memory",
+                    "storage_mode": "sqlite_persistent",
                 }
             ),
             200,

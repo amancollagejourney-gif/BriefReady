@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { App } from "./App";
+import { SaasShell } from "./components/SaasShell";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
 function resetSavedStorageAndReload(): void {
@@ -20,7 +20,7 @@ createRoot(document.getElementById("root")!).render(
       resetLabel="Reset Workspace & Reload"
       onReset={resetSavedStorageAndReload}
     >
-      <App />
+      <SaasShell />
     </ErrorBoundary>
   </StrictMode>
 );

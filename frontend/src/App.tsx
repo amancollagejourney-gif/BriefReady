@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Info, Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, BookmarkPlus, CheckCircle2, Copy, Info, Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { createProject } from "./api/projectsApi";
 import {
   ApiClientError,
   analyzeClientRequestStream,
@@ -71,7 +72,16 @@ type WorkspaceTab =
   | "questions"
   | "workflow";
 
-export function App() {
+export function App({
+  onProjectSaved,
+  embedded = false,
+  onBack,
+}: {
+  onProjectSaved?: (projectId: string) => void;
+  embedded?: boolean;
+  onBack?: () => void;
+} = {}) {
+  const [savingProject, setSavingProject] = useState(false);
   const [requestText, setRequestText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState<string | null>(null);
@@ -112,6 +122,7 @@ export function App() {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (embedded) return;
     const savedSnap = loadSavedWorkspaceSnapshot();
     if (!savedSnap) return;
     setAnalysis(savedSnap.analysis);
@@ -779,19 +790,46 @@ export function App() {
   );
 
   return (
-    <div id="top" className="min-h-dvh flex flex-col">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+    <div id="top" className={embedded ? "flex flex-col" : "min-h-dvh flex flex-col"}>
+      {!embedded && (
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+      )}
 
-      <Header
-        hasResults={Boolean(analysis)}
-        onStartReviewing={scrollToAnalyzer}
-        onNewAnalysis={() => setConfirmClearOpen(true)}
-      />
+      {!embedded && (
+        <Header
+          hasResults={Boolean(analysis)}
+          onStartReviewing={scrollToAnalyzer}
+          onNewAnalysis={() => setConfirmClearOpen(true)}
+        />
+      )}
+
+      {embedded && (
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="text-xs font-medium cursor-pointer mb-1 inline-block"
+                style={{ color: "var(--color-ink-muted)" }}
+              >
+                ← Back to Dashboard
+              </button>
+            )}
+            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--color-ink)" }}>
+              Create New Project
+            </h1>
+            <p className="text-sm mt-0.5" style={{ color: "var(--color-ink-muted)" }}>
+              Paste a raw client request below to analyze requirements, readiness, and scope risk—then click Save to Projects.
+            </p>
+          </div>
+        </div>
+      )}
 
       <main id="main-content" className="flex-1">
-        {!analysis && (
+        {!embedded && !analysis && (
           <LandingIntro
             onStartReviewing={scrollToAnalyzer}
             onTrySample={handleTrySample}
@@ -990,7 +1028,38 @@ export function App() {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
+                    disabled={savingProject}
                     className="br-btn br-btn-primary"
+                    onClick={async () => {
+                      if (!analysis) return;
+                      setSavingProject(true);
+                      try {
+                        const title =
+                          brief?.project_title && brief.project_title !== "Not specified"
+                            ? brief.project_title
+                            : "Analyzed Project";
+                        const client = "Client";
+                        const { project } = await createProject({
+                          name: title,
+                          client_name: client,
+                          original_request: analysis.original_request || requestText,
+                          analysis: { ...analysis, project_brief: brief ?? analysis.project_brief },
+                        });
+                        pushToast("Saved to Projects Dashboard");
+                        onProjectSaved?.(project.id);
+                      } catch (err) {
+                        pushToast(err instanceof Error ? err.message : "Failed to save project");
+                      } finally {
+                        setSavingProject(false);
+                      }
+                    }}
+                  >
+                    <BookmarkPlus size={15} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{savingProject ? "Saving..." : "Save to Projects"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="br-btn br-btn-secondary"
                     onClick={handleCopyCompleteBrief}
                   >
                     <Copy size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -1228,7 +1297,7 @@ export function App() {
           </div>
         )}
 
-        <TechnicalArchitectureSection />
+        {!embedded && <TechnicalArchitectureSection />}
       </main>
 
       <ConfirmDialog
@@ -1242,7 +1311,7 @@ export function App() {
       />
 
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
-      <Footer />
+      {!embedded && <Footer />}
     </div>
   );
 }
